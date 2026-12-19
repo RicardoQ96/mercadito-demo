@@ -75,7 +75,7 @@ label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:var(-
 .stat .d{font-size:13px;font-weight:700;margin:2px 0 4px}.stat .d.up{color:var(--ok)}.stat .d.dn{color:var(--ro)}.stat .d.nl{color:var(--gr)}
 .stat svg.sp{display:block;width:100%;height:42px}
 </style></head><body>
-<div class="demo">DEMO · datos inventados · hecho por Nahuel Apps</div>
+<div class="demo" id="demo">DEMO · datos inventados · hecho por Nahuel Apps</div>
 <header><div class="logo">M</div><div class="tg"><h1>Mercadito</h1><small>Ventas y stock al día</small></div><button class="rol" data-a="ajustes" id="rolb"></button><button class="bell" data-a="tab" data-v="stock" id="bell" aria-label="Avisos de stock"></button></header>
 <main id="app"></main>
 <div id="carrobar"></div>
@@ -85,7 +85,9 @@ label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:var(-
 (function(){
 'use strict';
 var K='mq-demo',KR='mq-rol',$=function(i){return document.getElementById(i)};
-var RUB=[{c:'001',n:'Almacén',i:'🥫'},{c:'002',n:'Bebidas',i:'🥤'},{c:'003',n:'Carnicería',i:'🥩'},{c:'004',n:'Fiambres',i:'🧀'},{c:'005',n:'Lácteos',i:'🥛'},{c:'006',n:'Verdura',i:'🥬'},{c:'007',n:'Kiosco',i:'🍬'}];
+var RUB0=[{c:'001',n:'Almacén',i:'🥫'},{c:'002',n:'Bebidas',i:'🥤'},{c:'003',n:'Carnicería',i:'🥩'},{c:'004',n:'Fiambres',i:'🧀'},{c:'005',n:'Lácteos',i:'🥛'},{c:'006',n:'Verdura',i:'🥬'},{c:'007',n:'Kiosco',i:'🍬'}];
+var RUB=RUB0.map(function(r){return{c:r.c,n:r.n,i:r.i}});
+function copiaR(a){return a.map(function(r){return{c:r.c,n:r.n,i:r.i}})}
 var PAGOS=['Efectivo','Transferencia','Débito','Crédito','A cuenta'];
 var KP='mq-pass';
 function passHash(){try{return localStorage.getItem(KP)||''}catch(e){return ''}}
@@ -129,12 +131,12 @@ var KG={'003':1,'004':1};var KGV={'Choclo':0};
 function seed(){
   var s=7;function rnd(){s=(s*9301+49297)%233280;return s/233280}
   var prod=[],n=0;
-  RUB.forEach(function(r){CAT[r.c].forEach(function(x,i){
+  RUB0.forEach(function(r){CAT[r.c].forEach(function(x,i){
     n++;var kg=!!KG[r.c]||(r.c==='006'&&x[0]!=='Choclo');
     var mn=kg?5:8,st=kg?Math.round((4+rnd()*22)*2)/2:Math.round(6+rnd()*50);
     if(n%9===0)st=kg?Math.max(0,mn-2.5):Math.max(0,mn-3);
     prod.push({id:'p'+n,cod:r.c+'-'+pad(i+1,4),n:x[0],r:r.c,pr:x[1],co:Math.round(x[1]*0.72/10)*10,st:st,mn:mn,u:kg?'kg':'u'})})});
-  var d={v:1,prod:prod,ventas:[],cuentas:[]},fd=hoyF();
+  var d={v:1,demo:true,rub:copiaR(RUB0),prod:prod,ventas:[],cuentas:[]},fd=hoyF();
   function find(nm){return prod.filter(function(p){return p.n===nm})[0]}
   function venta(h,lines,pago,cli,ac){var items=lines.map(function(l){var p=find(l[0]);return{p:p.id,n:p.n,c:l[1],u:p.u,pu:p.pr,co:p.co}});
     var tot=r2(items.reduce(function(a,i){return a+i.c*i.pu},0));
@@ -161,6 +163,8 @@ function seed(){
 function cargar(){try{var t=localStorage.getItem(K);if(t){var d=JSON.parse(t);if(d&&d.v===1&&Array.isArray(d.prod)&&Array.isArray(d.ventas)&&Array.isArray(d.cuentas))return d}}catch(e){}return null}
 D=cargar();if(!D){D=seed();guardar()}
 if(!D.compras)D.compras=[];
+if(!D.rub)D.rub=copiaR(RUB0);
+RUB=D.rub;
 try{var rr=localStorage.getItem(KR);if(rr==='empleado'){S.rolv='empleado';S.tab='vender'}}catch(e){}
 S.fecha=hoyF();
 
@@ -186,14 +190,14 @@ function carroBar(){var n=S.cart.length,h='';
   else if(esAdmin()&&(S.tab==='hoy'||S.tab==='prod'||S.tab==='stock'||S.tab==='cta'))h='<button class="fab" data-a="tab" data-v="vender">'+ico('plus')+'Nueva venta'+(n?' ('+n+')':'')+'</button>';
   $('carrobar').innerHTML=h}
 function totCarro(){return r2(S.cart.reduce(function(a,l){var p=prod(l.p);return a+(p?p.pr*l.c:0)},0))}
-function render(){nav();var h='';
+function render(){nav();$('demo').textContent=D.demo===false?'MODO PRUEBA · tus datos quedan solo en este dispositivo · Nahuel Apps':'DEMO · datos inventados · hecho por Nahuel Apps';var h='';
   if(S.tab==='vender')h=vVender();else if(S.tab==='hoy')h=vInicio();else if(S.tab==='rep')h=S.unl?vHoy():vLock();else if(S.tab==='prod')h=vProd();else if(S.tab==='stock')h=vStock();else if(S.tab==='cta')h=vCta();
   $('app').innerHTML=h;carroBar();if(S.tab==='vender')lista()}
 function chipsRub(act){return '<div class="chips" style="margin-bottom:10px"><button class="chip '+(!S.rub?'on':'')+'" data-a="rub" data-v="">Todos</button>'+RUB.map(function(r){return '<button class="chip '+(S.rub===r.c?'on':'')+'" data-a="rub" data-v="'+r.c+'">'+r.i+' '+r.n+'</button>'}).join('')+'</div>'}
 function vVender(){return '<input id="q" placeholder="Buscar producto o código" value="'+esc(S.q)+'" autocomplete="off" style="margin-bottom:10px">'+chipsRub()+'<div id="lista"></div>'}
 function filtrar(){var q=norm(S.q.trim());return D.prod.filter(function(p){return(!S.rub||p.r===S.rub)&&(!q||norm(p.n).indexOf(q)>=0||p.cod.indexOf(q)>=0)})}
 function lista(){var el=$('lista');if(!el)return;var ps=filtrar();
-  el.innerHTML=ps.length?ps.slice(0,60).map(function(p){var en=S.cart.filter(function(l){return l.p===p.id})[0];
+  el.innerHTML=!D.prod.length?'<div class="card" style="text-align:center"><div style="font-size:34px">📦</div><h2>Todavía no hay productos</h2><p class="nota" style="margin-top:0">Cargalos en <b>Productos → ＋ Producto</b> (si todavía no tenés rubros, primero creá los tuyos en ⚙️ → Mis rubros).</p></div>':ps.length?ps.slice(0,60).map(function(p){var en=S.cart.filter(function(l){return l.p===p.id})[0];
     return '<button class="row" data-a="add" data-v="'+p.id+'"><span class="ic">'+rubro(p.r).i+'</span><span class="t"><b>'+esc(p.n)+(en?'<span class="tag ok">×'+qf(en.c,p.u)+'</span>':'')+'</b><small>'+p.cod+' · '+(bajo(p)?'<span style="color:var(--ro);font-weight:800">stock bajo: '+qs(p.st,p.u)+'</span>':'stock '+qs(p.st,p.u))+'</small></span><span class="m">'+fmt(p.pr)+(p.u==='kg'?'<small style="display:block;font-weight:600;color:var(--gr)">por kg</small>':'')+'</span></button>'}).join('')+(ps.length>60?'<p class="nota">Mostrando 60 de '+ps.length+'. Seguí escribiendo para filtrar.</p>':''):'<p class="vacio">No hay productos con ese filtro.</p>'}
 function sumPor(vs,fn){var o={};vs.forEach(function(v){fn(v).forEach(function(x){o[x[0]]=r2((o[x[0]]||0)+x[1])})});return o}
 function vLock(){return '<div class="card" style="text-align:center;margin-top:8px"><div style="font-size:44px">🔒</div><h2>Reportes protegidos</h2><p class="nota" style="margin-top:0">Ventas, ganancias y gastos por día, semana, mes y año se ven solo con contraseña.</p><form id="f-pass" autocomplete="off"><input id="rp" type="password" autocomplete="off" placeholder="Contraseña" style="text-align:center"><button class="btn full" type="submit">Entrar</button></form><p class="nota">'+(passHash()?'':'En esta demo la contraseña es <b>1234</b>. Se cambia en el botón de arriba (Admin).')+'</p><p class="nota">Ojo: en esta versión los datos viven en este celular, así que la contraseña frena a un curioso pero no a un experto. La protección completa llega con la versión con servidor.</p></div>'}
@@ -263,6 +267,7 @@ function rankH(){var t=S.rk,r=rango(t,hoyF()),m={};
 
 function plist(){var q=norm(S.pr.trim()),h='';
   if(q){var ps=D.prod.filter(function(p){return norm(p.n).indexOf(q)>=0||p.cod.indexOf(q)>=0});return ps.length?ps.slice(0,50).map(prow).join(''):'<p class="vacio">Sin resultados.</p>'}
+  if(!RUB.length)return '<div class="card" style="text-align:center"><h2>Primero creá tus rubros</h2><p class="nota" style="margin-top:0">Los rubros agrupan tus productos (por ejemplo: Hamburguesas, Bebidas). Cada uno lleva un código que usan los productos.</p><button class="btn full" data-a="nuevor">＋ Crear rubro</button></div>';
   if(!S.rub){return '<div class="grid g2">'+RUB.map(function(r){var ps=D.prod.filter(function(p){return p.r===r.c}),nb=ps.filter(bajo).length;
     return '<button class="num" style="text-align:left;background:'+(nb?'var(--amb)':'var(--card)')+'" data-a="rub" data-v="'+r.c+'"><small>Código '+r.c+'</small><b>'+r.i+' '+r.n+'</b><span style="display:block;font-size:13px;font-weight:700;margin-top:4px">'+ps.length+' productos'+(nb?' · <span style="color:var(--ro)">'+nb+' con stock bajo</span>':'')+'</span></button>'}).join('')+'</div>'}
   var r=rubro(S.rub);return '<button class="chip" data-a="rub" data-v="" style="margin-bottom:10px">← Todos los rubros</button><div class="dh" style="margin-top:0">'+r.i+' '+r.n+' · '+D.prod.filter(function(p){return p.r===S.rub}).length+' productos</div>'+D.prod.filter(function(p){return p.r===S.rub}).map(prow).join('')}
@@ -335,26 +340,43 @@ function hProducto(id){var p=id?prod(id):null;S.edit=id||'';var un=p?p.u:'u';
    '<label for="e-u">Se vende por</label><select id="e-u"><option value="u" '+(un==='u'?'selected':'')+'>Unidad</option><option value="kg" '+(un==='kg'?'selected':'')+'>Kilo (pesable)</option></select>'+
    '<div class="grid g2"><div><label for="e-p">Precio por <span class="ulab">'+(un==='kg'?'kg':'unidad')+'</span></label><input id="e-p" inputmode="decimal" value="'+(p?p.pr:'')+'"></div><div><label for="e-c">Costo por <span class="ulab">'+(un==='kg'?'kg':'unidad')+'</span></label><input id="e-c" inputmode="decimal" value="'+(p?p.co:'')+'"></div>'+
    '<div><label for="e-s">'+(p?'Corregir stock':'Stock inicial')+' (<span class="ulab2">'+(un==='kg'?'kg':'unidades')+'</span>)</label><input id="e-s" inputmode="decimal" value="'+(p?String(p.st).replace('.',','):'')+'"></div><div><label for="e-m">Stock mínimo (<span class="ulab2">'+(un==='kg'?'kg':'unidades')+'</span>)</label><input id="e-m" inputmode="decimal" value="'+(p?String(p.mn).replace('.',','):'')+'"></div></div>'+
-   (p?'<p class="nota">Para sumar mercadería que compraste usá <b>Cargar compra</b>. "Corregir stock" es solo si contaste y no coincide.</p>':'')+
+   (p?'<p class="nota">Para sumar mercadería que compraste usá <b>Cargar compra</b>. "Corregir stock" es solo si contaste y no coincide.</p>':'<p class="nota">El stock inicial es lo que ya tenés: <b>no cuenta como gasto</b>. Las compras que hagas después se cargan en Stock → Cargar compra.</p>')+
    '<button class="btn full" data-a="guardarp">'+(p?'Guardar cambios':'Cargar producto')+'</button>'+(p?'<button class="btn sec full" data-a="cprod" data-v="'+p.id+'">📥 Cargar compra de este producto</button>':''))}
 function guardarProd(){var n=($('e-n').value||'').trim(),pr=parseNum($('e-p').value);if(!n||!(pr>0)){toast('Poné nombre y precio');return}
   var p=S.edit?prod(S.edit):null,nuevo=!p;
   if(!p){var r=$('e-r').value,k=D.prod.filter(function(x){return x.r===r}).length+1,cods=D.prod.map(function(x){return x.cod});while(cods.indexOf(r+'-'+pad(k,4))>=0)k++;p={id:'p'+nid(),cod:r+'-'+pad(k,4),r:r,st:0};D.prod.push(p)}
   p.n=n;p.pr=pr;p.co=parseNum($('e-c').value);p.u=$('e-u').value;p.st=r3(parseNum($('e-s').value));p.mn=r3(parseNum($('e-m').value));
-  if(nuevo&&p.st>0&&p.co>0)D.compras.push({id:nid(),f:hoyF(),h:horaF(),p:p.id,n:p.n,c:p.st,u:p.u,co:p.co,nota:'Stock inicial'});
   guardar();cerrar();render();toast(nuevo?'Producto cargado ✔':'Cambios guardados ✔')}
 function hCuenta(id){var c=D.cuentas.filter(function(x){return x.id===id})[0];if(!c)return;S.cid=id;var s=saldo(c);
   abrir('<h2>'+esc(c.n)+'</h2><div class="grid g2"><div class="num '+(s>0?'ro':'ve')+'"><small>Saldo que debe</small><b>'+fmt(s)+'</b></div><div class="num"><small>Tipo</small><b style="font-size:16px">'+esc(c.t)+'</b></div></div>'+
    '<label for="m-m">Registrar movimiento</label><input id="m-m" inputmode="decimal" placeholder="Monto"><input id="m-n" maxlength="40" placeholder="Nota (opcional)" style="margin-top:8px"><div class="grid g2" style="margin-top:10px"><button class="btn" data-a="mov" data-v="pago">💵 Pagó</button><button class="btn sec" data-a="mov" data-v="compra">🧾 Se llevó</button></div>'+
    '<div class="dh">Movimientos</div>'+(c.mov.length?c.mov.slice().reverse().map(function(m){return '<div class="row" style="margin-bottom:6px"><span class="t"><b>'+(m.t==='pago'?'Pago':'Compra')+'</b><small>'+m.f+' · '+esc(m.nota||'')+'</small></span><span class="m" style="color:'+(m.t==='pago'?'var(--ok)':'var(--ro)')+'">'+(m.t==='pago'?'−':'+')+fmt(m.m)+'</span></div>'}).join(''):'<p class="vacio">Sin movimientos.</p>'))}
 function hNuevaCuenta(){abrir('<h2>Nueva cuenta</h2><label for="n-n">Nombre</label><input id="n-n" maxlength="40" placeholder="Ej: Juan Pérez"><label for="n-t">Tipo</label><select id="n-t"><option>Cliente</option><option>Empleado</option></select><button class="btn full" data-a="guardarc">Crear cuenta</button>')}
-function hAjustes(){abrir('<h2>Ajustes y roles</h2><p class="nota" style="margin-top:0">En la versión real cada persona entra con su usuario y su clave. Acá, para la demostración, se cambia de rol con este botón.</p>'+
-  (esAdmin()?'<button class="btn full" data-a="aempleado" style="margin-top:0">👤 Ver como Empleado</button><p class="nota">El empleado solo ve la pantalla de ventas: no ve costos, ganancias, cuentas ni puede editar productos.</p>'+
+function hRubros(){abrir('<h2>Mis rubros</h2><p class="nota" style="margin-top:0">Los rubros agrupan los productos y llevan un código fijo. Tocá uno para cambiarle el nombre o el ícono.</p>'+(RUB.length?RUB.map(function(r){var n=D.prod.filter(function(p){return p.r===r.c}).length;return '<button class="row" data-a="editr" data-v="'+r.c+'"><span class="ic">'+esc(r.i)+'</span><span class="t"><b>'+esc(r.n)+'</b><small>Código '+r.c+' · '+n+' producto'+(n===1?'':'s')+'</small></span></button>'}).join(''):'<p class="vacio">Todavía no hay rubros.</p>')+'<button class="btn full" data-a="nuevor">＋ Nuevo rubro</button>')}
+function hRubro(c){var r=RUB.filter(function(x){return x.c===c})[0];S.er=c||'';var n=r?D.prod.filter(function(p){return p.r===c}).length:0;
+  abrir('<h2>'+(r?'Editar rubro':'Nuevo rubro')+'</h2>'+(r?'<p class="nota" style="margin-top:0">Código: <b>'+r.c+'</b> (no cambia)</p>':'')+'<label for="r-n">Nombre</label><input id="r-n" maxlength="30" value="'+esc(r?r.n:'')+'" placeholder="Ej: Hamburguesas"><label for="r-i">Ícono (un emoji)</label><input id="r-i" maxlength="4" value="'+esc(r?r.i:'📦')+'"><button class="btn full" data-a="guardarr">Guardar</button>'+
+   (r?(n?'<p class="nota">No se puede borrar: tiene '+n+' producto'+(n===1?'':'s')+'. Movelos o borralos antes.</p>':'<button class="btn sec full" data-a="borrarr">Borrar este rubro</button>'):''))}
+function guardarRubro(){var n=($('r-n').value||'').trim(),ic=($('r-i').value||'').trim()||'📦';if(!n){toast('Poné un nombre');return}
+  var r=RUB.filter(function(x){return x.c===S.er})[0];
+  if(!r){var m=0;RUB.forEach(function(x){m=Math.max(m,parseInt(x.c,10)||0)});r={c:pad(m+1,3)};RUB.push(r)}
+  r.n=n;r.i=ic;guardar();hRubros();render();toast('Rubro guardado ✔')}
+function hCopia(){var j=JSON.stringify(D);
+  abrir('<h2>Copia de seguridad</h2><p class="nota" style="margin-top:0">Copiá este texto y guardalo en un lugar seguro (por ejemplo, mandátelo por WhatsApp a vos mismo). Sirve para recuperar todo si cambiás de celular o se borran los datos. <b>No incluye la contraseña.</b></p><label for="bk-o">Tu copia</label><textarea id="bk-o" readonly rows="4" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);color:var(--tx);font:12px monospace">'+esc(j)+'</textarea><button class="btn full" data-a="copiarbk">📋 Copiar copia</button>'+
+   '<div class="dh">Restaurar desde una copia</div><p class="nota" style="margin-top:0">Pegá acá una copia anterior. <b>Reemplaza todo lo que hay ahora.</b></p><textarea id="bk-i" rows="3" placeholder="Pegá la copia acá" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);color:var(--tx);font:12px monospace"></textarea><button class="btn sec full" data-a="restaurar">Restaurar</button>')}
+function validarBk(o){if(!o||o.v!==1||!Array.isArray(o.prod)||!Array.isArray(o.ventas)||!Array.isArray(o.cuentas))return false;
+  if(!o.prod.every(function(p){return p&&typeof p.id==='string'&&typeof p.n==='string'&&typeof p.r==='string'&&isFinite(p.pr)&&isFinite(p.st)}))return false;
+  if(!o.ventas.every(function(v){return v&&typeof v.f==='string'&&Array.isArray(v.items)&&isFinite(v.tot)}))return false;
+  if(!o.cuentas.every(function(c){return c&&typeof c.n==='string'&&Array.isArray(c.mov)}))return false;
+  if(o.compras&&!Array.isArray(o.compras))return false;if(o.rub&&!Array.isArray(o.rub))return false;return true}
+function hCero(){abrir('<h2>Empezar de cero</h2><p class="nota" style="margin-top:0"><b>Se borra todo lo cargado</b> (productos, ventas, cuentas y compras, incluida la demo). Antes podés sacar una copia en ⚙️ → Copia de seguridad. Elegí con qué rubros querés arrancar:</p>'+
+   '<button class="row" data-a="ceropre" data-v="mercado"><span class="ic">🛒</span><span class="t"><b>Mercadito</b><small>Almacén, Bebidas, Carnicería, Fiambres, Lácteos, Verdura, Kiosco</small></span></button>'+
+   '<button class="row" data-a="ceropre" data-v="hamb"><span class="ic">🍔</span><span class="t"><b>Hamburguesería</b><small>Hamburguesas, Acompañamientos, Bebidas, Postres, Otros</small></span></button>'+
+   '<button class="row" data-a="ceropre" data-v="blanco"><span class="ic">📄</span><span class="t"><b>En blanco</b><small>Armo mis propios rubros</small></span></button>')}
+function hAjustes(){var adm=esAdmin();abrir('<h2>Ajustes y roles</h2><p class="nota" style="margin-top:0">En la versión real cada persona entra con su usuario y su clave. Acá, para la demostración, se cambia de rol con este botón.</p>'+
+  (adm?'<button class="btn full" data-a="aempleado" style="margin-top:0">👤 Ver como Empleado</button><p class="nota">El empleado solo ve la pantalla de ventas: no ve costos, ganancias, cuentas ni puede editar productos.</p>'+
+   '<div class="dh">Mis datos</div><button class="row" data-a="rubros"><span class="ic">🗂</span><span class="t"><b>Mis rubros</b><small>Agregar, renombrar o borrar</small></span></button><button class="row" data-a="copia"><span class="ic">💾</span><span class="t"><b>Copia de seguridad</b><small>Copiar o restaurar todos los datos</small></span></button><button class="row" data-a="cero"><span class="ic">🆕</span><span class="t"><b>Empezar de cero</b><small>Borra la demo y arranca con tus datos</small></span></button><button class="row" data-a="reset"><span class="ic">↺</span><span class="t"><b>Volver a la demo</b><small>Carga de nuevo los datos inventados</small></span></button>'+
    '<div class="dh">Contraseña del administrador</div><p class="nota" style="margin-top:0">Protege los Reportes y el paso de Empleado a Administrador.'+(passHash()?'':' Ahora es la de la demo: <b>1234</b>.')+'</p><label for="pa">Contraseña actual</label><input id="pa" type="password" autocomplete="off"><label for="pn">Contraseña nueva (mínimo 4)</label><input id="pn" type="password" autocomplete="off"><label for="pc">Repetí la nueva</label><input id="pc" type="password" autocomplete="off"><button class="btn sec full" data-a="cambiarpass">Cambiar contraseña</button>':
-   '<label for="pin">Contraseña de administrador'+(passHash()?'':' (demo: 1234)')+'</label><input id="pin" type="password" autocomplete="off"><button class="btn full" data-a="aadmin">👑 Entrar como Administrador</button>')+
-  '<div class="dh">Datos de demostración</div><button class="btn sec full" style="margin-top:0" data-a="reset">↺ Restablecer datos de la demo</button>')}
-
-/* ---------- eventos ---------- */
+   '<label for="pin">Contraseña de administrador'+(passHash()?'':' (demo: 1234)')+'</label><input id="pin" type="password" autocomplete="off"><button class="btn full" data-a="aadmin">👑 Entrar como Administrador</button>'))}
 function addCart(id){var p=prod(id),l=S.cart.filter(function(x){return x.p===id})[0];
   if(l)l.c=r3(l.c+1);else S.cart.push({p:id,c:1});lista();carroBar();toast('Agregado: '+p.n)}
 function hKg(pid){var p=prod(pid),l=S.cart.filter(function(x){return x.p===pid})[0],c=l?l.c:0.5;S.kg=pid;
@@ -387,7 +409,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='acred'){var vv=D.ventas.filter(function(x){return x.id===v})[0];if(vv){vv.ac=true;guardar();render();toast('Transferencia confirmada ✔')}}
   else if(a==='verventa'){S.anul='';hVenta(v)}
   else if(a==='anular'){if(S.anul!==v){S.anul=v;hVenta(v)}else{var vv2=D.ventas.filter(function(x){return x.id===v})[0];if(vv2){vv2.items.forEach(function(i){var q=prod(i.p);if(q)q.st=r3(q.st+i.c)});D.ventas=D.ventas.filter(function(x){return x.id!==v});D.cuentas.forEach(function(c){c.mov=c.mov.filter(function(m){return m.v!==v})})}S.anul='';guardar();cerrar();render();toast('Venta anulada, el stock volvió')}}
-  else if(a==='nuevop')hProducto('')
+  else if(a==='nuevop'){if(!RUB.length){toast('Primero creá un rubro');hRubro('')}else hProducto('')}
   else if(a==='editp')hProducto(v)
   else if(a==='guardarp')guardarProd()
   else if(a==='compra')hCompra('')
@@ -411,7 +433,19 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   else if(a==='cambiarpass'){var pa=$('pa').value,pn=$('pn').value,pc=$('pc').value;if(pn.length<4){toast('La nueva tiene que tener al menos 4 caracteres');return}if(pn!==pc){toast('Las dos contraseñas nuevas no coinciden');return}intentar(pa,function(){hashPass(pn).then(function(h){try{localStorage.setItem(KP,h)}catch(x){}S.unl=false;cerrar();render();toast('Contraseña cambiada ✔')})});return}
   else if(a==='aempleado'){S.unl=false;S.rolv='empleado';try{localStorage.setItem(KR,'empleado')}catch(x){}cerrar();S.tab='vender';render();toast('Ahora ves la app como Empleado')}
   else if(a==='aadmin'){intentar($('pin').value,function(){S.rolv='admin';S.tab='hoy';try{localStorage.setItem(KR,'admin')}catch(x){}cerrar();render();toast('Modo Administrador')});return}
-  else if(a==='reset'){D=seed();guardar();S.cart=[];S.rub='';S.q='';cerrar();render();toast('Datos de la demo restablecidos')}
+  else if(a==='reset'){D=seed();RUB=D.rub;guardar();S.cart=[];S.rub='';S.q='';S.pr='';cerrar();render();toast('Datos de la demo restablecidos')}
+  else if(a==='rubros')hRubros()
+  else if(a==='editr')hRubro(v)
+  else if(a==='nuevor')hRubro('')
+  else if(a==='guardarr')guardarRubro()
+  else if(a==='borrarr'){if(!D.prod.some(function(p){return p.r===S.er})){RUB.splice(RUB.map(function(x){return x.c}).indexOf(S.er),1);guardar();hRubros();render();toast('Rubro borrado')}}
+  else if(a==='copia')hCopia()
+  else if(a==='copiarbk'){var ta=$('bk-o');ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}try{if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(function(){toast('Copia lista ✔')},function(){toast(ok?'Copia lista ✔':'Mantené apretado el texto y elegí Copiar')});else toast(ok?'Copia lista ✔':'Mantené apretado el texto y elegí Copiar')}catch(x){toast(ok?'Copia lista ✔':'Mantené apretado el texto y elegí Copiar')}}
+  else if(a==='restaurar'){var o=null;try{o=JSON.parse(($('bk-i').value||'').trim())}catch(x){}if(!validarBk(o)){toast('Ese texto no es una copia válida');return}
+    o.compras=o.compras||[];o.rub=o.rub||copiaR(RUB0);D=o;RUB=D.rub;guardar();S.cart=[];S.rub='';S.q='';S.pr='';cerrar();render();toast('Copia restaurada ✔')}
+  else if(a==='cero')hCero()
+  else if(a==='ceropre'){var pre={mercado:copiaR(RUB0),hamb:[{c:'001',n:'Hamburguesas',i:'🍔'},{c:'002',n:'Acompañamientos',i:'🍟'},{c:'003',n:'Bebidas',i:'🥤'},{c:'004',n:'Postres',i:'🍨'},{c:'005',n:'Otros',i:'📦'}],blanco:[]};
+    D={v:1,demo:false,rub:pre[v],prod:[],ventas:[],cuentas:[],compras:[]};RUB=D.rub;guardar();S.cart=[];S.rub='';S.q='';S.pr='';S.tab='hoy';S.per='dia';S.fecha=hoyF();cerrar();render();toast('Listo: arrancás de cero. Cargá tus productos en Productos ✔')}
 });
 document.addEventListener('input',function(e){var t=e.target;
   if(t.id==='q'){S.q=t.value;lista()}
