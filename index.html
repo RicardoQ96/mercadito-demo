@@ -85,6 +85,19 @@ label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:var(-
 #tk .c{text-align:center}#tk .n{font-size:16px;font-weight:700}#tk .s{font-size:10px}#tk .l{display:flex;justify-content:space-between;gap:6px}#tk hr{border:0;border-top:1px dashed #000;margin:6px 0}#tk .t{font-size:15px;font-weight:700}
 @page{size:80mm auto;margin:3mm}
 @media print{html,body{background:#fff!important;color:#000!important}body>*:not(#tk){display:none!important}#tk{display:block!important;width:100%;color:#000;font:12px/1.35 "Courier New",monospace}}
+@media screen{
+.pc body{zoom:1.15}
+.pc header,.pc main{max-width:1000px}
+.pc nav{max-width:900px}.pc nav button{font-size:13px;padding:10px 2px 9px}
+.pc .carro{max-width:900px;padding:16px 20px;bottom:98px}.pc .carro i{padding:9px 18px;font-size:16px}
+.pc .hoja{max-width:900px;padding:22px 24px}
+.pc .btn{padding:16px 22px;font-size:17px;border-radius:16px}.pc .btn.sm{padding:11px 16px;font-size:15px}
+.pc .chip{padding:10px 18px;font-size:16px}
+.pc input,.pc select{padding:15px 16px;font-size:17px}
+.pc .fab{padding:17px 24px;font-size:17px;bottom:104px}
+.pc .aviso{font-size:19px;padding:15px 22px;border-radius:16px;bottom:170px}
+.pc .aviso.mid{font-size:30px;padding:26px 38px;border-radius:22px;bottom:auto}
+}
 </style></head><body>
 <div class="demo" id="demo">DEMO · datos inventados · hecho por Nahuel Apps</div>
 <header><div class="logo">M</div><div class="tg"><h1>Mercadito</h1><small>Ventas y stock al día</small></div><button class="rol" data-a="ajustes" id="rolb"></button><button class="bell" data-a="tab" data-v="stock" id="bell" aria-label="Avisos de stock"></button></header>
@@ -93,6 +106,7 @@ label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:var(-
 <nav id="nav"></nav>
 <div class="veil" id="veil" data-a="cerrar"></div><div class="hoja" id="hoja"></div><div class="aviso" id="aviso"></div>
 <script>
+(function(){var mq=matchMedia('(min-width:900px) and (pointer:fine)');var f=function(){document.documentElement.classList.toggle('pc',mq.matches)};f();if(mq.addEventListener)mq.addEventListener('change',f);else if(mq.addListener)mq.addListener(f)})();
 (function(){
 'use strict';
 var K='mq-demo',KR='mq-rol',$=function(i){return document.getElementById(i)};
